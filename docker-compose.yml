@@ -1,0 +1,70 @@
+# Everything in containers. Nothing on the host.
+#
+#   chroma   - RAG vector store (persistent service)
+#   app      - data/orchestration plane (trace-gen, filter, build, agent loop).
+#              Spawns MCP servers inside itself; spawns code/web sandboxes as
+#              siblings via the docker socket.
+#   trainer  - GPU plane (train_*, eval, serve).
+#
+# Sandboxes (toolsmith-sandbox / toolsmith-netbox) are launched at runtime by the
+# app/trainer via the docker socket, so build them first: scripts/build_images.sh
+# (or `docker compose run app sh -c 'cd /app && ...'` — they build on the host
+# daemon, which is shared through the socket).
+#
+# Run examples:
+#   docker compose up -d chroma
+#   docker compose run --rm app toolsmith.generate_traces --workers 4 --mcp
+#   docker compose run --rm app toolsmith.filter_traces
+#   docker compose run --rm app toolsmith.build_dataset --xlam
+#   docker compose run --rm trainer toolsmith.train_sft --epochs 3
+#   docker compose run --rm trainer toolsmith.bench_ab --tuned outputs/sft
+
+services:
+  chroma:
+    image: chromadb/chroma:latest
+    volumes:
+      - ./data/rag_store:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      - TS_CHROMA_HOST=chroma
+      - TS_CHROMA_PORT=8000
+      - TS_HOST_DATA=${PWD}/data   # host path of ./data, for DooD sandbox bind-mounts
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./configs:/app/configs
+      - /var/run/docker.sock:/var/run/docker.sock   # sibling sandboxes
+    depends_on:
+      - chroma
+
+  trainer:
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    env_file: .env
+    environment:
+      - TS_CHROMA_HOST=chroma
+      - TS_CHROMA_PORT=8000
+      - HF_HOME=/app/data/.hf
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./configs:/app/configs
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - chroma
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

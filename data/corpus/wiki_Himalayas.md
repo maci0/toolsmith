@@ -1,0 +1,3 @@
+# Himalayas
+
+The Himalayas, or Himalaya, is a mountain range in Asia separating the plains of the Indian subcontinent from the Tibetan Plateau. The range has some of the Earth's highest peaks, including the highest, Mount Everest. More than 100 peaks exceeding elevations of 7,200 metres above sea level lie in the Himalayas.

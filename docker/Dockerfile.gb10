@@ -1,0 +1,30 @@
+# Reusable GB10 (Grace-Blackwell, aarch64, sm_121) training image.
+# Bakes the full working stack ONCE so runs start instantly (no per-run reinstall
+# or kernel recompile). Build on spark1:
+#   docker build -f docker/Dockerfile.gb10 -t toolsmith-gb10:latest .
+# Then run: docker run --rm --gpus all -v ~/GLM5.2:/work -w /work toolsmith-gb10 <cmd>
+FROM nvidia/cuda:13.0.1-devel-ubuntu24.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl git build-essential python3.12-dev ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/opt/v/bin:/root/.local/bin:${PATH}" VIRTUAL_ENV=/opt/v
+RUN uv venv --python 3.12 /opt/v
+
+# torch cu130 first (Blackwell); unsloth clobbers it -> restore after.
+RUN uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+RUN uv pip install unsloth unsloth_zoo
+RUN uv pip install --reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu130
+RUN uv pip install --no-deps --no-build-isolation xformers==0.0.33.post1 || echo "xformers skipped"
+
+# DeltaNet fast-path kernels, built from source for ALL arches (compile only; no
+# GPU needed at build time). Baked into the image layer -> compiled once, reused.
+RUN MAX_JOBS=8 uv pip install --no-build-isolation flash-linear-attention causal_conv1d==1.6.0
+
+# project deps
+RUN uv pip install trl peft datasets accelerate jsonschema pillow python-dotenv \
+    openai chromadb docker mcp tqdm
+
+WORKDIR /work

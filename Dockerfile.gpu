@@ -1,0 +1,15 @@
+# GPU image (training + model inference plane). Runs train_sft / train_grpo /
+# train_longctx / eval / serve. Sibling sandboxes via mounted docker socket.
+FROM pytorch/pytorch:2.4.0-cuda12.4-cudnn9-runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends git curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir uv
+
+WORKDIR /app
+COPY pyproject.toml ./
+COPY toolsmith ./toolsmith
+RUN uv pip install --system -e ".[train,eval]"
+
+ENTRYPOINT ["python", "-m"]
+CMD ["toolsmith.train_sft", "--help"]

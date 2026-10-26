@@ -1,0 +1,10 @@
+# flash-attn for the GB10 (Blackwell aarch64, sm_121, torch 2.12+cu130) baked on
+# top of the toolsmith image. flash uses is_causal (no dense [seq,seq] mask), the
+# wall that blocks >262K long-context training. Installed into /opt/v (the torch
+# env). MAX_JOBS caps the RAM-heavy compile so it cannot OOM the box.
+FROM toolsmith-gb10
+ENV TORCH_CUDA_ARCH_LIST=12.1 \
+    MAX_JOBS=4
+RUN uv pip install --python /opt/v/bin/python packaging ninja wheel setuptools && \
+    uv pip install --python /opt/v/bin/python flash-attn --no-build-isolation && \
+    /opt/v/bin/python -c "import flash_attn; print('FLASH_ATTN_OK', flash_attn.__version__)"

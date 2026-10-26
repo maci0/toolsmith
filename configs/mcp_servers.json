@@ -1,0 +1,83 @@
+{
+  "_comment": "MCP servers whose tools become training data + runtime capabilities. Enable with `generate_traces --mcp`. Fill env/paths; remove any you don't run.",
+  "servers": [
+    {
+      "name": "context7",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    },
+    {
+      "name": "grep",
+      "transport": "http",
+      "url": "https://mcp.grep.app"
+    },
+    {
+      "name": "astgrep",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["ast-grep-mcp"]
+    },
+    {
+      "name": "obsidian",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["mcp-obsidian"],
+      "env": {"OBSIDIAN_VAULT_PATH": "/path/to/vault"}
+    },
+    {
+      "name": "hackmd",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@hackmd/mcp"],
+      "env": {"HACKMD_API_TOKEN": "your-token"}
+    },
+    {
+      "name": "filesystem",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/workdir"]
+    },
+    {
+      "name": "fetch",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-fetch"]
+    },
+    {
+      "name": "exa",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "exa-mcp-server"],
+      "env": {"EXA_API_KEY": "your-key"}
+    },
+    {
+      "name": "tavily",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "tavily-mcp"],
+      "env": {"TAVILY_API_KEY": "your-key"}
+    },
+    {
+      "name": "firecrawl",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "firecrawl-mcp"],
+      "env": {"FIRECRAWL_API_KEY": "your-key"}
+    },
+    {
+      "name": "mem0",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["mem0-mcp"],
+      "env": {"MEM0_API_KEY": "your-key"}
+    },
+    {
+      "name": "qdrant",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-qdrant"],
+      "env": {"QDRANT_URL": "http://qdrant:6333", "COLLECTION_NAME": "external"}
+    }
+  ]
+}

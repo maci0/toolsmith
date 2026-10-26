@@ -1,0 +1,3 @@
+# Antibody
+
+An antibody (Ab), or immunoglobulin (Ig), is a large protein belonging to the immunoglobulin superfamily which is used by the immune system to identify and neutralize antigens such as those that exist on bacteria and virus cells, including those that cause disease. Each individual antibody recognizes one or more specific antigens, and antigens of virtually any size and chemical composition can be recognized. Each of the branching chains comprising the "Y" of an antibody contains a paratope that specifically binds to one particular epitope on an antigen, allowing the two molecules to bind together with precision. Using this mechanism, antibodies can effectively "tag" the antigen for attack by cells of the immune system, or can neutralize it directly.

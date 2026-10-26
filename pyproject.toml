@@ -1,0 +1,51 @@
+[project]
+name = "toolsmith"
+version = "0.1.0"
+description = "Distill GLM-5.2 tool-calling into a tiny Qwen3.5-0.8B student"
+requires-python = ">=3.10"
+
+# Split into groups so the API/data machine doesn't need torch, and the GPU
+# box doesn't need the API client. Install what the step needs.
+dependencies = [
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# Trace generation + dataset build (CPU box, no GPU needed).
+data = [
+    "openai>=1.40",       # GLM-5.2 via OpenAI-compatible endpoint
+    "jsonschema>=4.21",   # validate teacher tool-call args
+    "datasets>=2.19",     # pull xLAM / ToolACE from HF hub
+    "mcp>=1.2",           # MCP hub: train on real MCP server tools
+    "docker>=7.0",        # spawn sibling sandbox containers for tool execution
+    "chromadb>=0.5",      # RAG client (also needed to talk to the chroma service)
+    "rank-bm25>=0.2",     # pure-python BM25 for hybrid retrieval (optional; dense-only without it)
+    "tqdm>=4.66",
+]
+# Training (GPU box).
+train = [
+    "unsloth>=2026.1",
+    "trl>=0.12",
+    "transformers>=4.48",
+    "torch>=2.4",
+]
+# Eval harness (GPU box for local inference; transformers backend by default).
+eval = [
+    "transformers>=4.48",
+    "torch>=2.4",
+    "jsonschema>=4.21",
+    "tqdm>=4.66",
+]
+# Multi-turn agentic RL (Phase 2b). Needs a vLLM-served policy.
+rl = [
+    "verifiers>=0.1",
+    "vllm>=0.6",
+    "jsonschema>=4.21",
+]
+# Benchmark charts (toolsmith.report). Lazy-imported; ASCII fallback without it.
+report = [
+    "matplotlib>=3.8",
+]
+
+[tool.setuptools]
+packages = ["toolsmith"]

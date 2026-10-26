@@ -1,0 +1,27 @@
+# secrets
+.env
+
+# data + model outputs (big, disk-backed)
+data/raw/
+data/processed/
+outputs/
+*.jsonl.gz
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.uv/
+
+# hf cache if symlinked locally
+.cache/
+
+# Local session state and additional secrets
+.claude/
+.pytest_cache/
+.env.*
+!.env.example
+
+# Generated dataset exports and local retrieval index
+data/hf_export/
+data/rag_store/
