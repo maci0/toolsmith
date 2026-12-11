@@ -1,4 +1,9 @@
-# toolsmith
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="toolsmith" width="370">
+  </picture>
+</h1>
 
 Distill three teachers into a tiny **Qwen3.5-0.8B** student that knows almost
 nothing but is excellent at *gathering* knowledge: web lookup, RAG, code
